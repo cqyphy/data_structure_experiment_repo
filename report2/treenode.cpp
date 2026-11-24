@@ -112,6 +112,15 @@ int count_high(pBTNode b){
     return (count_ += tmp);
 }
 
+int count_degree(pBTNode b){
+    if (!b) return 0;
+    int degree = (b->lchild != nullptr) + (b->rchild != nullptr);//当前节点的度
+    int l = count_degree(b->lchild), r = count_degree(b->rchild);//左右子树各自的度
+    if (l > degree) degree = l;//取整棵树中度最大的节点
+    if (r > degree) degree = r;
+    return degree;
+}
+
 void recursive_preOrder(pBTNode b){
     if (!b) return;
     printf("%c",b->val);//根节点
@@ -397,6 +406,8 @@ void create_HTree(HTNode ht[],int times[],int &n0){
 }
 
 void create_Hcode(HTNode ht[],Hcode codes[], int n0){
+    int total = 0;
+    for (int i = 0; i < n0; i++) total += ht[i].weight;//总字符数，用于计算频率
     for (int i = 0; i < n0; i++)
     {
         int loca = (unsigned char)ht[i].data,f = ht[i].parent,self = i;
@@ -410,7 +421,8 @@ void create_Hcode(HTNode ht[],Hcode codes[], int n0){
             self = f;
             f = ht[f].parent;//双“指针”一起向父节点方向移动
         }
-        printf("The frquency and huffman code of charater %c is: %d  ",loca,ht[i].weight);//按报告要求输出字符的哈夫曼编码
+        char name[2] = {(char)loca,'\0'};//换行符直接打印会断行，单独显示
+        printf("The frequency and huffman code of character %s is: %.2f%%  ",loca=='\n'?"\\n":name,100.0*ht[i].weight/total);//按报告要求输出频率和哈夫曼编码
         for (int j = tmp.start-1; j >=0; j--)//因为Hcode里的数组存放顺序是倒过来的，所以倒过来输出
         {
             printf("%d",tmp.code[j]);
@@ -443,11 +455,12 @@ void compress(Hcode codes[],char *filename){
     fclose(f);fclose(res);
 }
 
-void decompress(HTNode ht[],char *filename,int n0){
-    FILE *f = fopen(filename,"rb"),*res = fopen("origin.txt","w");
+void decompress(HTNode ht[],char *filename,char *outname,int n0){
+    FILE *f = fopen(filename,"rb"),*res = fopen(outname,"w");
     if (!f)
     {
         printf("file not found");
+        fclose(res);
         return;
     }
     int tmp = fgetc(f);
@@ -474,4 +487,33 @@ void decompress(HTNode ht[],char *filename,int n0){
     }
     printf("\n");
     fclose(f);fclose(res);
+}
+
+void check_lossless(const char *origin,const char *decoded){
+    FILE *a = fopen(origin,"rb"),*b = fopen(decoded,"rb");
+    if (!a || !b)
+    {
+        printf("check:file not found\n");
+        if (a) fclose(a);
+        if (b) fclose(b);
+        return;
+    }
+    fseek(a,0,SEEK_END);long size_a = ftell(a);fseek(a,0,SEEK_SET);//取原文大小
+    fseek(b,0,SEEK_END);long size_b = ftell(b);fseek(b,0,SEEK_SET);//取解压后的大小
+    long diff = 0;
+    while (1)
+    {
+        int ca = fgetc(a), cb = fgetc(b);
+        if (ca == EOF && cb == EOF) break;//两个文件同时读完则比较结束
+        if (ca != cb) diff++;//逐字节比较
+    }
+    fclose(a);fclose(b);
+    printf("========== LOSSLESS CHECK ==========\n");
+    printf("origin file : %s  (%ld bytes)\n",origin,size_a);
+    printf("decoded file: %s  (%ld bytes)\n",decoded,size_b);
+    printf("different bytes:%ld\n",diff);
+    if (diff == 0 && size_a == size_b)
+        printf("result: the decoded text is identical to the origin, lossless compression succeeded\n");
+    else
+        printf("result: the decoded text differs from the origin, compression is lossy\n");
 }

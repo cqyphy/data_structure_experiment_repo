@@ -17,6 +17,7 @@ void output_childs(pBTNode b,char data);
 int count_nodes(pBTNode b);
 int count_leaves(pBTNode b);
 int count_high(pBTNode b);
+int count_degree(pBTNode b);
 //递归遍历
 void recursive_preOrder(pBTNode b);
 void recursive_inOrder(pBTNode b);
@@ -61,4 +62,5 @@ void count_weight(int ascII[],char *filename);
 void create_HTree(HTNode ht[],int times[],int &n0);
 void create_Hcode(HTNode ht[],Hcode codes[], int n0);
 void compress(Hcode codes[],char *filename);
-void decompress(HTNode ht[],char *filename,int n0);
+void decompress(HTNode ht[],char *filename,char *outname,int n0);
+void check_lossless(const char *origin,const char *decoded);
