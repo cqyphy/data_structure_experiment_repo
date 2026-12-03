@@ -29,7 +29,7 @@ void output_graph(padjgraph g){
             printf("%3d[%d]-> ",p->adjvex,p->weight);
             p = p->nextarc;
         }
-        printf("\n");
+        printf("^\n");
     }
     
 }
@@ -38,7 +38,7 @@ int visited[MaxSize] = {0};
 void DFS(const padjgraph &g,int start){
     pArcNode p = g->nodes[start].first_arc;//p作为start节点邻接的节点
     visited[start] = 1;
-    printf("%d",g->nodes[start].data);//访问start节点
+    printf("%d ",g->nodes[start].data);//访问start节点
     while (p)
     {
         if (visited[p->adjvex] == 0) DFS(g,p->adjvex);//如果邻接的节点未被访问，则访问，深搜；如果p节点周围没有可走的节点，那么在下一个循环中执行else
@@ -47,8 +47,7 @@ void DFS(const padjgraph &g,int start){
 }
 
 void BFS(const padjgraph &g,int start){
-    printf("\n");//输出与前面的分隔开
-    for (int i = 0; i < g->n * g->n; i++)
+    for (int i = 0; i < g->n; i++)
     {
         visited[i] = 0;//初始化visited数组，防止数组被污染
     }
@@ -56,7 +55,7 @@ void BFS(const padjgraph &g,int start){
     pArcNode p = nullptr;
     int f = 0,r = 0;//队列的头、尾指针
     arr[r++] = start;
-    printf("%d",start);//初始节点入队列并访问
+    printf("%d ",start);//初始节点入队列并访问
     visited[start] = 1;
     if (!g->nodes[start].first_arc) {printf("this node does not adjective to others");return;}//判断初始节点是否有邻接节点
     while (f != r)
@@ -67,7 +66,7 @@ void BFS(const padjgraph &g,int start){
         {
             if (visited[p->adjvex] == 0){
                 arr[r++] = p->adjvex;//未访问的节点入队
-                printf("%d",p->adjvex);
+                printf("%d ",p->adjvex);
                 visited[p->adjvex] = 1;//入队同时直接访问
             } 
             p = p->nextarc;
@@ -75,7 +74,7 @@ void BFS(const padjgraph &g,int start){
     }
 }
 
-void quik_sort(edge E[],int n){//会栈溢出，考虑换堆排序
+void quik_sort(edge E[],int n){//三路快排
     if (n <=1)
     {
         return;
@@ -84,13 +83,14 @@ void quik_sort(edge E[],int n){//会栈溢出，考虑换堆排序
     int i = 0,j = 0,k = n;
     while (i < k)
     {
-        if (E[i].w <= pivot.w)
+        if (E[i].w < pivot.w)
         {
             std::swap(E[i++],E[j++]);
         }
-        else {
+        else if (E[i].w > pivot.w){
             std::swap(E[i],E[--k]);
         }
+        else i++;
     }
     quik_sort(E,j);
     quik_sort(E+k,n-k);
@@ -111,12 +111,12 @@ void kruskal(int *adj_arr,int n){
             }
         }
     }
-    quik_sort(E,n);//将E排序
+    quik_sort(E,E_index);//将E排序
     int vset[MaxSize] = {1};
     for (int i = 0; i < n; i++)
         vset[i] = i;//初始化辅助数组，记录顶点所在连通分量的编号
     int count_ = 1;//记录边数
-    for (int i = 0; count_ < n; i++)//从数组E中寻找生成边
+    for (int i = 0;i < E_index && count_ < n; i++)//从数组E中寻找生成边
     {
         int u1 = E[i].u, v1 = E[i].v, sn1 = vset[u1], sn2 = vset[v1];
         if (sn1 != sn2)//如果起点和终点连通分量不同，则作为生成边
@@ -125,7 +125,7 @@ void kruskal(int *adj_arr,int n){
             count_++;
             for (int j = 0; j < n; j++)//对vset数组进行更新
             {
-                if (vset[i] == sn2) vset[i] = sn1;
+                if (vset[j] == sn2) vset[j] = sn1;
             }
         }
     }
@@ -133,19 +133,20 @@ void kruskal(int *adj_arr,int n){
 }
 
 void outputpath(padjgraph &g,int dist[], int path[],int start){
-    int out_path[MaxSize], r = 0;//模拟栈
+    int out_path[MaxSize] = {0}, r = 0;//模拟栈
     for (int i = 0; i < g->n; i++)//输出start到所有点最短路径
     {
         r = 0;
         if (i == start) continue;//跳过自己
-        printf("the shortest length of path from %d to %d:%d\tpath:%d",start,i,dist[i],start);
+        printf("the shortest length of path from %d to %d:  %d\tpath:%d",start,i,dist[i],start);
         int front = path[i];
-        while (front != start)
+        out_path[r++] = i;
+        while (front != start && front != -1)
         {
             out_path[r++] = front;//front不等于起点则入栈
             front = path[front];//更新front
         }
-        for (int j = 0; j < r; j++)//输出栈中的内容
+        for (int j = r; j > 0; j--)//输出栈中的内容
         {
             printf(",%d",out_path[--r]);
         }
@@ -155,7 +156,8 @@ void outputpath(padjgraph &g,int dist[], int path[],int start){
 }
 
 void dijkstra(padjgraph &g,int start){
-    int dist[g->n] = {0},path[g->n] = {-1},S[g->n] = {0};
+    int dist[g->n],path[g->n] ,S[g->n] ;
+    for (int i = 0; i < g->n; i++){ dist[i]=INF; path[i]=-1; S[i]=0; }
     pArcNode p = g->nodes[start].first_arc;//取起点的邻接点
     S[start] = 1;path[start] = start;//初始化三个数组
     while (p){
@@ -177,8 +179,8 @@ void dijkstra(padjgraph &g,int start){
         p = g->nodes[u].first_arc;
         while (p)
         {
-            int new_w = dist[p->adjvex]+p->weight;
-            if (dist[p->adjvex]<new_w)
+            int new_w = dist[u]+p->weight;
+            if (!S[p->adjvex] && new_w < dist[p->adjvex])
             {
                 dist[p->adjvex] = new_w;
                 path[p->adjvex] = u;

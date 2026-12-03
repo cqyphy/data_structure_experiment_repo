@@ -14,10 +14,15 @@ int adj_arr[7][7] =
 int main(){
     adjgraph g;padjgraph p = &g;
     create_adjGraph(p,adj_arr[0],7,9);
+    printf("the graph is:\n\n");
     output_graph(p);
+    printf("\n--------------------------------------------------------\n\nDFS:\n");
     DFS(p,0);
+    printf("\nBFS:\n");
     BFS(p,0);
+    printf("\n\n--------------------------------------------------------\n\nthe MST by kruskal algorithm:\n");
     kruskal(adj_arr[0],7);
+    printf("\n--------------------------------------------------------\n");
     dijkstra(p,0);
     system("pause");
     return 0;
