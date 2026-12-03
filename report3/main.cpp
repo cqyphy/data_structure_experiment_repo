@@ -17,6 +17,8 @@ int main(){
     output_graph(p);
     DFS(p,0);
     BFS(p,0);
+    kruskal(adj_arr[0],7);
+    dijkstra(p,0);
     system("pause");
     return 0;
 }

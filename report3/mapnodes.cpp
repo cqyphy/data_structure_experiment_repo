@@ -75,22 +75,117 @@ void BFS(const padjgraph &g,int start){
     }
 }
 
-void quik_sort(edge E[],int n){
-    int flag = rand()%(n-1);
-    int i = 0,j = 0,k = n-1;
-    while (true)
+void quik_sort(edge E[],int n){//会栈溢出，考虑换堆排序
+    if (n <=1)
     {
-        if (E[i].w <= E[flag].w)
+        return;
+    }
+    edge pivot = E[rand()%(n-1)];
+    int i = 0,j = 0,k = n;
+    while (i < k)
+    {
+        if (E[i].w <= pivot.w)
         {
-            edge tmp = E[j];  E[j++] = E[i];  E[i] = tmp;//swap(E[j++],E[i])
+            std::swap(E[i++],E[j++]);
         }
         else {
-            edge tmp = E[k]; 
+            std::swap(E[i],E[--k]);
+        }
+    }
+    quik_sort(E,j);
+    quik_sort(E+k,n-k);
+}
+
+void kruskal(int *adj_arr,int n){
+    edge E[MaxSize];
+    int E_index = 0;
+    for (int i = 0; i < n; i++)//遍历邻接矩阵数组，存入edge数组E
+    {
+        for (int j = i; j < n; j++)
+        {
+            if (adj_arr[i*n+j] != 0 && adj_arr[i*n+j] != INF)
+            {
+                E[E_index].w = adj_arr[i*n+j];
+                E[E_index].u = i;
+                E[E_index].v = j;E_index++;
+            }
+        }
+    }
+    quik_sort(E,n);//将E排序
+    int vset[MaxSize] = {1};
+    for (int i = 0; i < n; i++)
+        vset[i] = i;//初始化辅助数组，记录顶点所在连通分量的编号
+    int count_ = 1;//记录边数
+    for (int i = 0; count_ < n; i++)//从数组E中寻找生成边
+    {
+        int u1 = E[i].u, v1 = E[i].v, sn1 = vset[u1], sn2 = vset[v1];
+        if (sn1 != sn2)//如果起点和终点连通分量不同，则作为生成边
+        {
+            printf("(%d,%d):%d\n",u1,v1,E[i].w);//输出
+            count_++;
+            for (int j = 0; j < n; j++)//对vset数组进行更新
+            {
+                if (vset[i] == sn2) vset[i] = sn1;
+            }
         }
     }
     
 }
 
-void kruskal(int *adj_arr){
+void outputpath(padjgraph &g,int dist[], int path[],int start){
+    int out_path[MaxSize], r = 0;//模拟栈
+    for (int i = 0; i < g->n; i++)//输出start到所有点最短路径
+    {
+        r = 0;
+        if (i == start) continue;//跳过自己
+        printf("the shortest length of path from %d to %d:%d\tpath:%d",start,i,dist[i],start);
+        int front = path[i];
+        while (front != start)
+        {
+            out_path[r++] = front;//front不等于起点则入栈
+            front = path[front];//更新front
+        }
+        for (int j = 0; j < r; j++)//输出栈中的内容
+        {
+            printf(",%d",out_path[--r]);
+        }
+        printf("\n");
+    }
+    
+}
 
+void dijkstra(padjgraph &g,int start){
+    int dist[g->n] = {0},path[g->n] = {-1},S[g->n] = {0};
+    pArcNode p = g->nodes[start].first_arc;//取起点的邻接点
+    S[start] = 1;path[start] = start;//初始化三个数组
+    while (p){
+        dist[p->adjvex] = p->weight;
+        path[p->adjvex] = start;
+        p = p->nextarc;
+    }
+    for (int i = 0; i < g->n-1; i++)
+    {
+        int mini = INF, u = 0;
+        for (int j = 0; j < g->n; j++)//找到不在S中距离最短的顶点
+        {
+            if (S[j] == 0 && dist[j] < mini)
+            {
+                u = j; mini = dist[j];
+            }
+        }
+        S[u] = 1;//找到，将其放入S
+        p = g->nodes[u].first_arc;
+        while (p)
+        {
+            int new_w = dist[p->adjvex]+p->weight;
+            if (dist[p->adjvex]<new_w)
+            {
+                dist[p->adjvex] = new_w;
+                path[p->adjvex] = u;
+            }
+            p = p->nextarc;
+        }
+        
+    }
+    outputpath(g,dist,path,start);
 }

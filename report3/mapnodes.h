@@ -33,4 +33,6 @@ typedef struct
     int w;//权值
 }edge;
 void quik_sort(edge E[],int n);
-void kruskal(int *adj_arr);
+void kruskal(int *adj_arr,int n);
+void outputpath(padjgraph &g,int dist[], int path[],int start);
+void dijkstra(padjgraph &g,int start);
