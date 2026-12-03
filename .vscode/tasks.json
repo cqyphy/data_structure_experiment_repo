@@ -4,16 +4,16 @@
         {
             "type": "cppbuild",
             "label": "build",
-            "command": "E:\\mingw32\\bin\\g++.exe",//自己电脑：学校电脑：C:\\Users\\Administrator\\Desktop\\mingw64\\bin\\g++.exe
+            "command": "C:\\Users\\Administrator\\Desktop\\mingw64\\bin\\g++.exe",//自己电脑：E:\\mingw32\\bin\\g++.exe学校电脑：
             "args": [
                 "-fdiagnostics-color=always",
                 "-g",
                 "-O0",
                 "-Wall",
                 "-Wextra",
-                "${workspaceFolder}\\report2\\*.cpp",
+                "${workspaceFolder}\\report3\\*.cpp",
                 "-o",
-                "${workspaceFolder}\\report2\\main.exe"
+                "${workspaceFolder}\\report3\\main.exe"
             ],
             "options": {
                 "cwd": "${workspaceFolder}"
